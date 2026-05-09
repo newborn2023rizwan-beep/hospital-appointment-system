@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – MediCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary:    #1a6fad;
+            --primary-dk: #135a8f;
+            --teal:       #0d9488;
+            --sidebar-bg: #0d1b2a;
+            --sidebar-w:  250px;
+            --topbar-h:   64px;
+            --border:     #e2e8f0;
+            --bg-light:   #f0f7ff;
+            --text-dark:  #1e293b;
+            --text-mid:   #475569;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0;
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            display: flex; flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+            transition: transform .3s;
+        }
+        .sidebar-brand {
+            padding: 1.4rem 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            display: flex; align-items: center; gap: .8rem;
+        }
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            color: #fff; font-size: 1.05rem; font-weight: 700;
+            line-height: 1.2;
+        }
+        .brand-sub { font-size: .7rem; color: #64748b; }
+        .sidebar-label {
+            font-size: .65rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1.2px;
+            color: #475569;
+            padding: 1.4rem 1.5rem .5rem;
+        }
+        .nav-item-side {
+            display: flex; align-items: center; gap: .8rem;
+            padding: .65rem 1.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: .88rem; font-weight: 600;
+            border-radius: 0;
+            transition: background .2s, color .2s;
+            margin: 1px 0;
+        }
+        .nav-item-side:hover {
+            background: rgba(255,255,255,.06);
+            color: #e2e8f0;
+        }
+        .nav-item-side.active {
+            background: rgba(26,111,173,.25);
+            color: #7dd3fc;
+            border-left: 3px solid var(--primary);
+        }
+        .nav-item-side i { font-size: 1rem; width: 20px; text-align: center; }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255,255,255,.08);
+        }
+        .admin-info {
+            display: flex; align-items: center; gap: .7rem;
+        }
+        .admin-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; color: #fff; flex-shrink: 0;
+        }
+        .admin-name { font-size: .82rem; color: #cbd5e1; font-weight: 700; }
+        .admin-role { font-size: .7rem; color: #64748b; }
+        .btn-logout {
+            display: flex; align-items: center; gap: .5rem;
+            color: #f87171; font-size: .82rem; font-weight: 700;
+            text-decoration: none;
+            padding: .5rem .8rem;
+            border-radius: 8px;
+            margin-top: .5rem;
+            transition: background .2s;
+        }
+        .btn-logout:hover { background: rgba(239,68,68,.1); color: #f87171; }
+
+        /* ── MAIN AREA ── */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            height: var(--topbar-h);
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center;
+            justify-content: space-between;
+            padding: 0 1.8rem;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar-title { font-weight: 800; font-size: 1.1rem; color: var(--text-dark); }
+        .topbar-right { display: flex; align-items: center; gap: 1rem; }
+        .topbar-badge {
+            background: var(--bg-light);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: .3rem .8rem;
+            font-size: .8rem; font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ── PAGE BODY ── */
+        .page-body { padding: 1.8rem; flex: 1; }
+
+        /* ── STAT CARDS ── */
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            border: 1px solid var(--border);
+            display: flex; align-items: center; gap: 1rem;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,.08);
+        }
+        .stat-icon {
+            width: 54px; height: 54px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; flex-shrink: 0;
+        }
+        .stat-num {
+            font-size: 2rem; font-weight: 800;
+            line-height: 1; margin-bottom: .2rem;
+        }
+        .stat-label { font-size: .8rem; color: var(--text-mid); font-weight: 600; }
+
+        /* ── TABLE ── */
+        .table-card {
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .table-card-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            background: #fff;
+        }
+        .table-card-title {
+            font-weight: 800; font-size: .95rem;
+            display: flex; align-items: center; gap: .5rem;
+        }
+        table { margin: 0 !important; }
+        thead th {
+            background: #f8fafc !important;
+            font-size: .76rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--text-mid) !important;
+            border-bottom: 1px solid var(--border) !important;
+            padding: .8rem 1rem !important;
+            white-space: nowrap;
+        }
+        tbody td {
+            font-size: .88rem;
+            padding: .85rem 1rem !important;
+            vertical-align: middle;
+            border-color: var(--border) !important;
+        }
+        tbody tr:hover { background: #f8fafc; }
+
+        /* Status badges */
+        .badge-status {
+            padding: .3rem .8rem;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 800;
+            display: inline-flex; align-items: center; gap: .3rem;
+        }
+        .badge-pending  { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .badge-approved { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .badge-cancelled{ background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .badge-completed{ background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+        /* Action buttons */
+        .btn-action {
+            width: 30px; height: 30px;
+            border-radius: 7px;
+            border: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: all .15s;
+            text-decoration: none;
+        }
+        .btn-approve { background: #f0fdf4; color: #166534; }
+        .btn-approve:hover { background: #166534; color: #fff; }
+        .btn-cancel  { background: #fff7ed; color: #9a3412; }
+        .btn-cancel:hover  { background: #9a3412; color: #fff; }
+        .btn-delete  { background: #fef2f2; color: #991b1b; }
+        .btn-delete:hover  { background: #991b1b; color: #fff; }
+
+        /* ── DOCTOR LIST ── */
+        .doctor-pill {
+            display: flex; align-items: center; gap: .7rem;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: .7rem 1rem;
+            margin-bottom: .5rem;
+            transition: border-color .2s;
+        }
+        .doctor-pill:hover { border-color: var(--primary); }
+        .doc-pill-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--teal));
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem; color: #fff; flex-shrink: 0;
+        }
+
+        /* ── SEARCH / FILTER ── */
+        .search-input {
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            padding: .45rem 1rem .45rem 2.4rem;
+            font-family: 'Nunito', sans-serif;
+            font-size: .88rem;
+            width: 200px;
+            transition: border-color .2s;
+        }
+        .search-input:focus { outline: none; border-color: var(--primary); }
+        .search-wrap { position: relative; }
+        .search-wrap i { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        .alert { border-radius: 10px; font-size: .88rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <div class="brand-icon">🏥</div>
+        <div>
+            <div class="brand-name">MediCare</div>
+            <div class="brand-sub">Hospital System</div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-label">Main Menu</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="nav-item-side active">
+        <i class="bi bi-grid-fill"></i> Dashboard
+    </a>
+    <a href="#appointmentsSection" class="nav-item-side" onclick="scrollTo('appointmentsSection')">
+        <i class="bi bi-calendar-check-fill"></i> Appointments
+        <span class="ms-auto badge" style="background:rgba(26,111,173,.2);color:#7dd3fc;font-size:.68rem">
+            {{ total_appointments }}
+        </span>
+    </a>
+    <a href="#doctorsSection" class="nav-item-side">
+        <i class="bi bi-person-badge-fill"></i> Doctors
+        <span class="ms-auto badge" style="background:rgba(13,148,136,.2);color:#5eead4;font-size:.68rem">
+            {{ total_doctors }}
+        </span>
+    </a>
+
+    <div class="sidebar-label">Quick Links</div>
+    <a href="{{ url_for('main.home') }}" class="nav-item-side" target="_blank">
+        <i class="bi bi-box-arrow-up-right"></i> View Website
+    </a>
+    <a href="{{ url_for('main.doctors') }}" class="nav-item-side" target="_blank">
+        <i class="bi bi-people-fill"></i> Doctor Page
+    </a>
+
+    <!-- Admin Info + Logout -->
+    <div class="sidebar-footer">
+        <div class="admin-info">
+            <div class="admin-avatar"><i class="bi bi-person-fill"></i></div>
+            <div>
+                <div class="admin-name">{{ session.get('admin_name', 'Admin') }}</div>
+                <div class="admin-role">Administrator</div>
+            </div>
+        </div>
+        <a href="{{ url_for('admin.logout') }}" class="btn-logout">
+            <i class="bi bi-box-arrow-left"></i> Logout
+        </a>
+    </div>
+</aside>
+
+
+<!-- ═══════════════════════════════
+     MAIN CONTENT
+════════════════════════════════ -->
+<div class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-sm d-md-none"
+                    style="border:1px solid var(--border);border-radius:8px"
+                    onclick="document.getElementById('sidebar').classList.toggle('open')">
+                <i class="bi bi-list"></i>
+            </button>
+            <div class="topbar-title">
+                <i class="bi bi-speedometer2 me-2" style="color:var(--primary)"></i>
+                Admin Dashboard
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-badge">
+                <i class="bi bi-calendar3 me-1"></i>
+                {% set today = [] %}
+                {{ pending_count }} Pending
+            </span>
+            <div style="font-size:.82rem;color:var(--text-mid);font-weight:700">
+                <i class="bi bi-person-circle me-1"></i>
+                {{ session.get('admin_name', 'Admin') }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Body -->
+    <div class="page-body">
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ── STAT CARDS ── -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#eff6ff">
+                        <i class="bi bi-calendar-check-fill" style="color:#1d4ed8"></i>
+                    </div>
+                    <div>
+                        <div class="stat-num" style="color:#1d4ed8">{{ total_appointments }}</div>
+                        <div class="stat-label">Total Appointments</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#fffbeb">
+                        <i class="bi bi-hourglass-split" style="color:#d97706"></i>
+                    </div>
+                    <div>
+                        <div class="stat-num" style="color:#d97706">{{ pending_count }}</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#f0fdf4">
+                        <i class="bi bi-check-circle-fill" style="color:#16a34a"></i>
+                    </div>
+                    <div>
+                        <div class="stat-num" style="color:#16a34a">{{ approved_count }}</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#f0fdfa">
+                        <i class="bi bi-person-badge-fill" style="color:#0d9488"></i>
+                    </div>
+                    <div>
+                        <div class="stat-num" style="color:#0d9488">{{ total_doctors }}</div>
+                        <div class="stat-label">Active Doctors</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── MAIN GRID: Appointments + Doctors ── -->
+        <div class="row g-3">
+
+            <!-- APPOINTMENTS TABLE -->
+            <div class="col-lg-8" id="appointmentsSection">
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <div class="table-card-title">
+                            <i class="bi bi-calendar-week" style="color:var(--primary)"></i>
+                            All Appointments
+                        </div>
+                        <div class="search-wrap">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="search-input" id="tableSearch"
+                                   placeholder="Search patient...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="appointmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Patient</th>
+                                    <th>Phone</th>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in appointments %}
+                                <tr>
+                                    <td>
+                                        <span style="font-size:.75rem;color:var(--text-mid);font-weight:700">
+                                            #{{ appt.id }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight:700">{{ appt.patient_name }}</div>
+                                    </td>
+                                    <td style="color:var(--text-mid)">{{ appt.phone }}</td>
+                                    <td>
+                                        <div style="font-weight:700;font-size:.85rem">{{ appt.doctor.name }}</div>
+                                        <div style="font-size:.72rem;color:var(--text-mid)">{{ appt.doctor.department }}</div>
+                                    </td>
+                                    <td style="white-space:nowrap">
+                                        <div style="font-weight:700;font-size:.85rem">
+                                            {{ appt.appointment_date.strftime('%b %d, %Y') }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if appt.status == 'Pending' %}
+                                            <span class="badge-status badge-pending">
+                                                <i class="bi bi-hourglass-split"></i> Pending
+                                            </span>
+                                        {% elif appt.status == 'Approved' %}
+                                            <span class="badge-status badge-approved">
+                                                <i class="bi bi-check-circle-fill"></i> Approved
+                                            </span>
+                                        {% elif appt.status == 'Cancelled' %}
+                                            <span class="badge-status badge-cancelled">
+                                                <i class="bi bi-x-circle-fill"></i> Cancelled
+                                            </span>
+                                        {% elif appt.status == 'Completed' %}
+                                            <span class="badge-status badge-completed">
+                                                <i class="bi bi-patch-check-fill"></i> Completed
+                                            </span>
+                                        {% else %}
+                                            <span class="badge-status" style="background:#f1f5f9;color:#64748b;border:1px solid var(--border)">
+                                                {{ appt.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <!-- Approve -->
+                                            <a href="{{ url_for('admin.approve_appointment', appointment_id=appt.id) }}"
+                                               class="btn-action btn-approve"
+                                               title="Approve"
+                                               onclick="return confirm('Approve this appointment?')">
+                                                <i class="bi bi-check-lg"></i>
+                                            </a>
+                                            <!-- Cancel -->
+                                            <a href="{{ url_for('admin.cancel_appointment', appointment_id=appt.id) }}"
+                                               class="btn-action btn-cancel"
+                                               title="Cancel"
+                                               onclick="return confirm('Cancel this appointment?')">
+                                                <i class="bi bi-x-lg"></i>
+                                            </a>
+                                            <!-- Delete -->
+                                            <a href="{{ url_for('admin.delete_appointment', appointment_id=appt.id) }}"
+                                               class="btn-action btn-delete"
+                                               title="Delete"
+                                               onclick="return confirm('Permanently delete appointment #{{ appt.id }}?')">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                                {% if not appointments %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <i class="bi bi-calendar-x" style="font-size:2rem"></i>
+                                        <div class="mt-2">No appointments found.</div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCTORS PANEL -->
+            <div class="col-lg-4" id="doctorsSection">
+                <div class="table-card h-100">
+                    <div class="table-card-header">
+                        <div class="table-card-title">
+                            <i class="bi bi-people-fill" style="color:var(--teal)"></i>
+                            Our Doctors
+                        </div>
+                        <span class="badge" style="background:var(--bg-light);color:var(--primary);font-size:.72rem">
+                            {{ total_doctors }} Active
+                        </span>
+                    </div>
+                    <div class="p-3">
+                        {% for doc in doctors %}
+                        <div class="doctor-pill">
+                            <div class="doc-pill-avatar">👨‍⚕️</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div style="font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                                    {{ doc.name }}
+                                </div>
+                                <div style="font-size:.74rem;color:var(--text-mid)">
+                                    {{ doc.department }}
+                                </div>
+                            </div>
+                            <div style="font-size:.72rem;color:#166534;font-weight:700;background:#f0fdf4;padding:.2rem .5rem;border-radius:5px;white-space:nowrap">
+                                {{ doc.schedule }}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        {% if not doctors %}
+                        <div class="text-center py-4 text-muted" style="font-size:.88rem">
+                            No doctors found.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /row -->
+
+        <!-- Footer -->
+        <div class="mt-4 text-center" style="font-size:.78rem;color:#94a3b8">
+            MediCare Hospital Admin Panel &copy; 2026 — All rights reserved
+        </div>
+
+    </div><!-- /page-body -->
+</div><!-- /main-content -->
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Live search filter for the appointments table
+document.getElementById('tableSearch').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    const rows  = document.querySelectorAll('#appointmentsTable tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+    });
+});
+</script>
+</body>
+</html>

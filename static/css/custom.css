@@ -1,0 +1,80 @@
+/* =============================================================
+   MediCare Hospital — Custom CSS
+   Supplements Bootstrap 5 & base.html CSS variables
+   ============================================================= */
+
+/* ── PAGE TRANSITIONS ── */
+body { animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── UTILITIES ── */
+.text-primary-custom { color: #1a6fad !important; }
+.bg-primary-custom   { background: #1a6fad !important; }
+.rounded-xl  { border-radius: 14px !important; }
+.rounded-2xl { border-radius: 18px !important; }
+.shadow-sm-custom { box-shadow: 0 2px 12px rgba(0,0,0,.06) !important; }
+
+/* ── FORM ENHANCEMENTS ── */
+.form-control::placeholder,
+.form-select::placeholder { color: #94a3b8; }
+.form-control:disabled,
+.form-select:disabled { background: #f8fafc; }
+
+/* ── BUTTON LOADING STATE ── */
+.btn.loading { position: relative; color: transparent !important; pointer-events: none; }
+.btn.loading::after {
+    content: '';
+    position: absolute; inset: 0;
+    margin: auto;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TOAST NOTIFICATION ── */
+.toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; }
+.toast-custom {
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: .85rem 1.2rem;
+    font-size: .88rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    display: flex; align-items: center; gap: .6rem;
+    animation: slideUp .3s ease;
+    min-width: 240px;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── PRINT STYLES ── */
+@media print {
+    .navbar, footer, .btn, nav[aria-label="breadcrumb"] { display: none !important; }
+    .confirm-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    body { background: #fff !important; }
+}
+
+/* ── RESPONSIVE TABLE OVERFLOW ── */
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── HIGHLIGHT ROW ON HOVER ── */
+.table-hover tbody tr { transition: background .15s; }
+
+/* ── STATUS DOT ── */
+.status-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+    margin-right: 5px;
+}
+.status-dot.pending   { background: #f59e0b; }
+.status-dot.approved  { background: #10b981; }
+.status-dot.cancelled { background: #ef4444; }
+.status-dot.completed { background: #3b82f6; }

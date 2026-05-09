@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediCare Hospital{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary:    #1a6fad;
+            --primary-dk: #135a8f;
+            --accent:     #e8f4fd;
+            --teal:       #0d9488;
+            --text-dark:  #1e293b;
+            --text-mid:   #475569;
+            --border:     #e2e8f0;
+            --white:      #ffffff;
+            --bg-light:   #f0f7ff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            color: var(--text-dark);
+            background: #f8fafc;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: var(--white);
+            box-shadow: 0 1px 12px rgba(26,111,173,.12);
+            padding: 0.75rem 0;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary) !important;
+            font-weight: 700;
+            letter-spacing: -.3px;
+        }
+        .navbar-brand span { color: var(--teal); }
+        .nav-link {
+            font-weight: 600;
+            color: var(--text-dark) !important;
+            padding: .5rem 1rem !important;
+            border-radius: 6px;
+            transition: background .2s, color .2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-light);
+            color: var(--primary) !important;
+        }
+        .btn-nav-admin {
+            background: var(--primary);
+            color: #fff !important;
+            border-radius: 8px !important;
+            padding: .45rem 1.1rem !important;
+        }
+        .btn-nav-admin:hover { background: var(--primary-dk); }
+
+        /* ── BUTTONS ── */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-weight: 700;
+            letter-spacing: .3px;
+            border-radius: 8px;
+            transition: all .2s;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dk);
+            border-color: var(--primary-dk);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(26,111,173,.25);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--text-dark);
+            color: #94a3b8;
+            padding: 2rem 0 1.5rem;
+            margin-top: 4rem;
+            font-size: .9rem;
+        }
+        footer a { color: #94a3b8; text-decoration: none; }
+        footer a:hover { color: #fff; }
+
+        /* ── FLASH MESSAGES ── */
+        .alert { border-radius: 10px; font-weight: 600; }
+
+        /* ── CARDS ── */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(26,111,173,.12);
+        }
+
+        /* ── SECTION TITLE ── */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-dark);
+        }
+        .section-title span { color: var(--primary); }
+        .section-divider {
+            width: 60px; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--teal));
+            border-radius: 2px; margin: .6rem 0 1.5rem;
+        }
+    </style>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('main.home') }}">
+            <i class="bi bi-hospital-fill me-1"></i>Medi<span>Care</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.home') }}">
+                        <i class="bi bi-house me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.doctors') }}">
+                        <i class="bi bi-person-badge me-1"></i>Doctors
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link btn-nav-admin" href="{{ url_for('admin.login') }}">
+                        <i class="bi bi-shield-lock me-1"></i>Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ── FLASH MESSAGES ── -->
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<!-- ── PAGE CONTENT ── -->
+{% block content %}{% endblock %}
+
+<!-- ── FOOTER ── -->
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="fs-5 fw-bold text-white mb-1">
+                    <i class="bi bi-hospital-fill me-1 text-primary"></i>MediCare Hospital
+                </div>
+                <p class="mb-0">Delivering quality healthcare with compassion.</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="fw-bold text-white mb-1">Quick Links</div>
+                <div><a href="{{ url_for('main.home') }}">Home</a></div>
+                <div><a href="{{ url_for('main.doctors') }}">Our Doctors</a></div>
+                <div><a href="{{ url_for('admin.login') }}">Admin Login</a></div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="fw-bold text-white mb-1">Contact</div>
+                <div><i class="bi bi-telephone me-1"></i> +880 1700-000000</div>
+                <div><i class="bi bi-envelope me-1"></i> info@medicare.bd</div>
+                <div><i class="bi bi-geo-alt me-1"></i> Dhaka, Bangladesh</div>
+            </div>
+        </div>
+        <hr style="border-color:#334155">
+        <div class="text-center" style="font-size:.82rem">
+            &copy; 2026 MediCare Hospital. All rights reserved.
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

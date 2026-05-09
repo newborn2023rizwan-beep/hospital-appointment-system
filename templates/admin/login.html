@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login – MediCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary:    #1a6fad;
+            --primary-dk: #135a8f;
+            --teal:       #0d9488;
+            --bg-light:   #f0f7ff;
+            --border:     #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0; padding: 0;
+            min-height: 100vh;
+            display: flex;
+            background: #0d1117;
+        }
+
+        /* ── LEFT PANEL ── */
+        .login-left {
+            flex: 1;
+            background: linear-gradient(145deg, #0d3b6e 0%, #1a6fad 50%, #0d9488 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-left::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23fff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .left-content {
+            position: relative; z-index: 1;
+            text-align: center; color: #fff;
+            max-width: 380px;
+        }
+        .hospital-logo-big {
+            width: 100px; height: 100px;
+            background: rgba(255,255,255,.15);
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1.5rem;
+        }
+        .left-stats {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+        .left-stat { text-align: center; }
+        .left-stat-num { font-size: 1.8rem; font-weight: 800; }
+        .left-stat-label { font-size: .72rem; opacity: .7; text-transform: uppercase; letter-spacing: .8px; }
+        .left-feature {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            background: rgba(255,255,255,.1);
+            border-radius: 10px;
+            padding: .7rem 1rem;
+            margin-top: .7rem;
+            text-align: left;
+            font-size: .85rem;
+        }
+        .left-feature-icon {
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,.2);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .login-right {
+            width: 460px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem;
+        }
+        .login-form-header { margin-bottom: 2rem; }
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: #f0f7ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            padding: .3rem .9rem;
+            font-size: .78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            font-weight: 700;
+            font-size: .85rem;
+            margin-bottom: .4rem;
+            color: #1e293b;
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            padding: .7rem 1rem;
+            font-family: 'Nunito', sans-serif;
+            font-size: .92rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,111,173,.12);
+        }
+        .input-group-text {
+            border-radius: 10px 0 0 10px !important;
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-right: none;
+            color: var(--primary);
+        }
+        .form-control.with-prefix {
+            border-radius: 0 10px 10px 0;
+            border-left: none;
+        }
+        .btn-login {
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            padding: .75rem;
+            font-size: 1rem;
+            letter-spacing: .3px;
+            transition: all .2s;
+        }
+        .btn-login:hover {
+            background: var(--primary-dk);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26,111,173,.3);
+            color: #fff;
+        }
+        .demo-creds {
+            background: #f8fafc;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: .82rem;
+            margin-top: 1.5rem;
+        }
+        .cred-row {
+            display: flex;
+            justify-content: space-between;
+            padding: .2rem 0;
+        }
+        .cred-key { color: #64748b; font-weight: 600; }
+        .cred-val {
+            font-family: 'Courier New', monospace;
+            background: #e2e8f0;
+            padding: .1rem .5rem;
+            border-radius: 4px;
+            font-size: .8rem;
+        }
+        .alert { border-radius: 10px; font-size: .88rem; font-weight: 600; }
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            color: #64748b;
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            transition: color .2s;
+        }
+        .back-link:hover { color: var(--primary); }
+        .show-pwd-btn {
+            background: none; border: none;
+            color: #94a3b8; cursor: pointer;
+            padding: 0 .8rem;
+            position: absolute; right: 0; top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .login-left { display: none; }
+            .login-right { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── LEFT ── -->
+<div class="login-left">
+    <div class="left-content">
+        <div class="hospital-logo-big">🏥</div>
+        <h2 style="font-family:'Playfair Display',serif;font-weight:700;margin-bottom:.5rem">
+            MediCare Hospital
+        </h2>
+        <p style="opacity:.75;font-size:.9rem;line-height:1.6">
+            Admin Portal — Manage appointments, doctors, and patient data securely.
+        </p>
+
+        <div class="left-stats">
+            <div class="left-stat">
+                <div class="left-stat-num">500+</div>
+                <div class="left-stat-label">Doctors</div>
+            </div>
+            <div class="left-stat">
+                <div class="left-stat-num">20K+</div>
+                <div class="left-stat-label">Patients</div>
+            </div>
+            <div class="left-stat">
+                <div class="left-stat-num">15+</div>
+                <div class="left-stat-label">Years</div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <div class="left-feature">
+                <div class="left-feature-icon"><i class="bi bi-calendar-check-fill"></i></div>
+                <div>Manage all patient appointments</div>
+            </div>
+            <div class="left-feature">
+                <div class="left-feature-icon"><i class="bi bi-person-badge-fill"></i></div>
+                <div>Doctor schedule management</div>
+            </div>
+            <div class="left-feature">
+                <div class="left-feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div>Real-time dashboard & reports</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── RIGHT ── -->
+<div class="login-right">
+    <a href="/" class="back-link">
+        <i class="bi bi-arrow-left"></i> Back to Website
+    </a>
+
+    <div class="login-form-header">
+        <div class="admin-badge"><i class="bi bi-shield-lock-fill"></i> Admin Access</div>
+        <h3 style="font-family:'Playfair Display',serif;font-weight:700;margin-bottom:.3rem">
+            Welcome Back
+        </h3>
+        <p style="color:#64748b;font-size:.9rem;margin:0">
+            Sign in to access the admin dashboard
+        </p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Login Form -->
+    <form method="POST" action="{{ url_for('admin.login') }}" autocomplete="off">
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                <input type="text" name="username" class="form-control with-prefix"
+                       placeholder="Enter admin username" required autofocus>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Password</label>
+            <div class="input-group" style="position:relative">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" name="password" class="form-control with-prefix"
+                       id="passwordField" placeholder="Enter password" required>
+                <button type="button" class="show-pwd-btn" onclick="togglePassword()"
+                        title="Show/hide password">
+                    <i class="bi bi-eye-fill" id="eyeIcon"></i>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-login w-100">
+            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Dashboard
+        </button>
+    </form>
+
+    <!-- Demo Credentials -->
+    <div class="demo-creds">
+        <div class="fw-bold mb-2" style="font-size:.8rem;color:#475569">
+            <i class="bi bi-key-fill me-1" style="color:#f59e0b"></i>
+            Demo Credentials
+        </div>
+        <div class="cred-row">
+            <span class="cred-key">Username:</span>
+            <span class="cred-val">admin</span>
+        </div>
+        <div class="cred-row">
+            <span class="cred-key">Password:</span>
+            <span class="cred-val">admin123</span>
+        </div>
+        <div style="font-size:.75rem;color:#94a3b8;margin-top:.5rem">
+            Other accounts: manager / superadmin / hospitaladmin
+        </div>
+    </div>
+
+    <div class="mt-3 text-center" style="font-size:.78rem;color:#94a3b8">
+        &copy; 2026 MediCare Hospital. Admin Portal.
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePassword() {
+    const field = document.getElementById('passwordField');
+    const icon  = document.getElementById('eyeIcon');
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'bi bi-eye-slash-fill';
+    } else {
+        field.type = 'password';
+        icon.className = 'bi bi-eye-fill';
+    }
+}
+</script>
+</body>
+</html>
